@@ -1,0 +1,2 @@
+samples/text.safetensors header-length error library=refuses: header length 2338328219631577172 is above the library limit of 100000000
+not checked: tensor values (NaN or infinity are allowed by the format), whether a runtime can load the model, pickle files, other readers

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Runs the tests, then the CLI on the committed samples. Offline, standard library only, writes no files.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+
+# expect CODE EXPECTED_FILE ARGS...: the CLI exits with CODE and its output equals EXPECTED_FILE byte for byte.
+# Each case below writes to only one of stdout and stderr, so merging them keeps a fixed order.
+expect() {
+    local code="$1" expected="$2"
+    shift 2
+    set +e
+    python3 -B -m safetensors_header_check "$@" 2>&1 | diff "$expected" -
+    local status=("${PIPESTATUS[@]}")
+    set -e
+    test "${status[0]}" -eq "$code"
+    test "${status[1]}" -eq 0
+}
+
+python3 -B -m unittest discover -s tests
+expect 1 samples/text.expected samples/text.safetensors
+expect 2 samples/empty.expected samples/empty.safetensors
+expect 2 samples/missing.expected samples/missing.safetensors
+echo "safetensors-header-check: all checks passed"
